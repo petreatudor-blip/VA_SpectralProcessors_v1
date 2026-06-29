@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectral Processors — Vulcan Audio Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E0F11;
+    --panel:#16181C;
+    --panel-2:#1F2227;
+    --line:#33373E;
+    --red:#FF3B32;
+    --red-deep:#7E1414;
+    --amber:#E8B53A;
+    --steel:#C7D0DA;
+    --mist:#D6DAE0;
+    --muted:#8B929C;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--mist);
+    font-family:'Inter',sans-serif;
+    line-height:1.62;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--red);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  /* ---------- HEADER ---------- */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:64px 0 0;
+    background:
+      radial-gradient(120% 80% at 50% -20%, #2a1414 0%, transparent 60%);
+  }
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:12px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--red);
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(40px,8vw,76px);
+    line-height:.98;
+    letter-spacing:-.02em;
+    margin:14px 0 18px;
+    color:#EEF1F4;
+  }
+  .lede{
+    font-size:clamp(17px,2.4vw,20px);
+    max-width:600px;color:var(--mist);
+  }
+  .tags{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 0}
+  .tag{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:2px;padding:6px 10px;
+  }
+
+  /* ---------- LED METER SIGNATURE ---------- */
+  .meter{
+    position:relative;
+    margin:44px 0 -1px;
+    padding:20px 22px 14px;
+    border:1px solid var(--line);
+    border-bottom:none;
+    border-radius:7px 7px 0 0;
+    background:linear-gradient(180deg,#2c2f35 0%,#212429 58%,#1a1d21 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+    overflow:hidden;
+  }
+  .meter::before{
+    content:"";position:absolute;left:50%;top:62%;
+    transform:translate(-50%,-50%);
+    width:72%;height:170%;
+    background:radial-gradient(closest-side, rgba(255,46,38,.20), transparent 72%);
+    pointer-events:none;
+  }
+  .meter-grid{
+    position:relative;display:flex;align-items:flex-end;
+    justify-content:space-between;gap:0;
+  }
+  .col{flex:1;display:flex;flex-direction:column;align-items:center}
+  .stack{display:flex;flex-direction:column-reverse;gap:6px}
+  .led{
+    width:9px;height:9px;border-radius:50%;
+    background:#0c0d0f;
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+  .led.on{
+    background:radial-gradient(circle at 50% 38%, #ff8076, var(--red) 55%, var(--red-deep) 100%);
+    box-shadow:0 0 7px 1px rgba(255,52,42,.72), 0 0 2px rgba(255,128,118,.9), inset 0 0 1px #ffd2cd;
+  }
+  .col-num{
+    margin-top:11px;font-family:'Space Mono',monospace;font-size:9px;
+    color:#646a73;letter-spacing:.05em;
+  }
+  @media (max-width:620px){
+    .led{width:7px;height:7px}
+    .stack{gap:4px}
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:20;
+    background:rgba(14,15,17,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:14px;padding-bottom:14px}
+  nav a{
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);white-space:nowrap;
+    padding:6px 12px;border-radius:3px;
+  }
+  nav a:hover{color:var(--mist);background:var(--panel-2);text-decoration:none}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:60px 0;border-bottom:1px solid var(--line)}
+  .sec-no{
+    font-family:'Space Mono',monospace;font-size:12px;color:var(--red);
+    letter-spacing:.2em;
+  }
+  h2{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    font-size:clamp(26px,4vw,36px);letter-spacing:-.01em;
+    margin:8px 0 22px;color:#EDEFF2;
+  }
+  h3{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    font-size:20px;margin:34px 0 6px;color:#E4E7EB;
+  }
+  p{margin:0 0 16px;max-width:680px}
+  p.max{max-width:720px}
+  strong{color:#EDEFF2;font-weight:600}
+
+  /* control list */
+  .ctrl{
+    border-top:1px solid var(--line);
+    padding:18px 0;
+    display:grid;grid-template-columns:170px 1fr;gap:24px;
+  }
+  .ctrl:last-child{border-bottom:1px solid var(--line)}
+  .ctrl .name{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;
+    color:#EDEFF2;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;padding:3px 7px;border-radius:2px;
+    border:1px solid var(--line);color:var(--muted);
+  }
+  .chip.cv{color:var(--red);border-color:var(--red-deep)}
+  .chip.bi{color:var(--steel);border-color:#444b54}
+  .chip.uni{color:#8b939d;border-color:#3a3f47}
+  .ctrl .desc{margin:0}
+  .ctrl .desc p{margin:0 0 10px}
+  .ctrl .desc p:last-child{margin:0}
+
+  /* callout */
+  .callout{
+    background:var(--panel);border:1px solid var(--line);
+    border-left:3px solid var(--red);border-radius:4px;
+    padding:24px 26px;margin:24px 0;
+  }
+  .callout h3{margin-top:0}
+  ol.steps{margin:0;padding-left:20px}
+  ol.steps li{margin:0 0 8px;padding-left:6px}
+  ol.steps li::marker{color:var(--red);font-family:'Space Mono',monospace}
+
+  /* io legend */
+  .legend{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 4px}
+  .legend span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .dot.red{background:var(--crimson)}
+  .dot.yel{background:var(--amber)}
+
+  /* video */
+  .video{
+    position:relative;width:100%;aspect-ratio:16/9;
+    border:1px solid var(--line);border-radius:6px;overflow:hidden;
+    background:var(--panel);
+  }
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+  /* panel image */
+  .panel{margin:26px 0 6px}
+  .panel img{
+    width:100%;height:auto;display:block;
+    border:1px solid var(--line);border-radius:6px;background:var(--panel-2);
+  }
+  .panel figcaption{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);margin-top:10px;
+  }
+
+  /* footer */
+  footer{padding:48px 0 70px}
+  .foot-grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:baseline}
+  .foot-brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;color:#EDEFF2}
+  .foot-meta{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.05em}
+
+  @media (max-width:620px){
+    .ctrl{grid-template-columns:1fr;gap:10px}
+    header{padding-top:46px}
+    section{padding:46px 0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Vulcan Audio · VCV Rack</div>
+    <h1>Spectral<br>Processors</h1>
+    <p class="lede">A pair of 12-band fixed filter banks for VCV Rack. Sculpt the spectrum, reject it entirely, or turn the whole thing into a vocoder with two cables.</p>
+    <div class="tags">
+      <span class="tag">12-band filter bank</span>
+      <span class="tag">Isolator filters</span>
+      <span class="tag">Built-in analysis</span>
+      <span class="tag">Vocoder-ready</span>
+    </div>
+    <div class="meter" id="meter" aria-hidden="true"><div class="meter-grid" id="meterGrid"></div></div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#panel">Panel</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#vocoding">Vocoding</a>
+    <a href="#scanning">Scanning</a>
+    <a href="#morphing">Morphing</a>
+    <a href="#video">Video</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="sec-no">01 / OVERVIEW</div>
+    <h2>Two filters, one architecture</h2>
+    <p class="max">The Spectral Processor family is two modules that share a core: the <strong>Scanning Spectral Processor</strong> and the <strong>Morphing Spectral Processor</strong>. Both are 12-band fixed filter banks. The bands are steep 6th-order band-pass filters, anchored by a 6th-order low-pass at the bottom of the range and a 6th-order high-pass at the top.</p>
+    <p class="max">The filters are <strong>isolators</strong> — you can fully reject some or all of the spectral content of the input, not just shave it. Alongside the 12 audio filters sits a second bank of 12 analysis filters that track the energy in each band, which is what makes vocoding and spectral dynamics a built-in feature rather than an external patch.</p>
+    <p class="max">Both modules are built on a single core filter algorithm with its roots in two classics: the <strong>Buchla 296e</strong> and the <strong>Verbos Bark Filter</strong>. That heritage sets the design philosophy — grounded in realism, built to feel like it could one day exist as hardware, with panels that explain enough to get started and reward experimentation once you do.</p>
+  </section>
+
+  <!-- PANEL CONVENTIONS -->
+  <section id="panel">
+    <div class="sec-no">02 / PANEL CONVENTIONS</div>
+    <h2>Shared across every Vulcan module</h2>
+    <div class="ctrl">
+      <div class="name">Panel styles</div>
+      <div class="desc"><p>Every module ships with four panel styles and two knob colours. Set a default light style and a default dark style — the module follows Rack's global light/dark mode automatically.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Draw faders</div>
+      <div class="desc"><p>On modules with a row of adjacent faders, click and drag across them to draw all the levels in a single gesture — built for fast experimentation. Turn it off in the context menu if you'd rather move faders one at a time.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Per-module preferences</div>
+      <div class="desc"><p>Any module can override the global context-menu settings, so you can keep preferences on an individual basis.</p></div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="sec-no">03 / ARCHITECTURE &amp; I/O</div>
+    <h2>Signal flow, shared by both modules</h2>
+
+    <h3>Audio in &amp; gain</h3>
+    <p>Each audio input has a gain control that both amplifies and attenuates. Patch a cable into one audio in and the signal is <strong>normalled</strong> to the other input. Patch both inputs and the normal breaks: the odd input (left) feeds only the odd-numbered filter bands (1, 3, 5…) and the even input feeds the even bands.</p>
+
+    <h3>Outputs</h3>
+    <p>The summed output of the audio filters is at <strong>all</strong>, with summed <strong>odd</strong> and <strong>even</strong> mixes beside it. Each band also has its own audio out along the top of the mixer section, for complex routing — these are independent of the mixer and the VCAs.</p>
+
+    <h3>Per-band CV</h3>
+    <p>Every band has a unipolar CV input for direct control over that band's VCA level.</p>
+
+    <h3>Modulation &amp; analysis</h3>
+    <p>Next to the audio ins are the modulation ins, which feed the analysis filter bank. You won't hear these directly — they drive the envelope followers. Each band's amplitude envelope is available underneath its audio out, and the <strong>odd</strong>, <strong>even</strong> and <strong>all</strong> envelope outputs mirror the summed audio outs. The <strong>sens</strong> control attenuates envelope-follower CV level.</p>
+
+    <h3>Pre-emphasis</h3>
+    <p>Each audio and mod input has a pre-emphasis control — a high shelf that boosts the highs. It's especially useful when vocoding, where high-end energy can otherwise get thinned out in the filter bank.</p>
+
+    <h3>Decay &amp; polarity</h3>
+    <p>The envelope followers are decay-only. Set their times with the <strong>odd decay</strong>, <strong>even decay</strong> and <strong>all decay</strong> macros, all of which are CV-addressable. A polarity-inversion control flips the even bands; without external mixing, its effect is audible on the <strong>all</strong> output.</p>
+  </section>
+
+  <!-- VOCODING -->
+  <section id="vocoding">
+    <div class="sec-no">04 / VOCODING</div>
+    <h2>A vocoder in two cables</h2>
+    <p>Because each analysis band is patched internally to the VCA of the matching audio band, vocoding doesn't need any extra routing.</p>
+    <div class="callout">
+      <h3>Quick start</h3>
+      <ol class="steps">
+        <li>Patch your <strong>carrier</strong> (synth, noise, pad) into the audio ins.</li>
+        <li>Patch your <strong>modulator</strong> (voice, drums) into the modulation ins.</li>
+        <li>Adjust the input gains to taste.</li>
+        <li>If the result sounds dull, add <strong>pre-emphasis</strong> on the modulation input to bring the highs back.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SCANNING -->
+  <section id="scanning">
+    <div class="sec-no">05 / SCANNING SPECTRAL PROCESSOR</div>
+    <h2>Draw a curve, then sweep through it</h2>
+    <p class="max">The Scanning Spectral Processor runs the same core filter algorithm as its sibling — rooted in the same <strong>Buchla 296e</strong> and <strong>Verbos Bark Filter</strong> heritage — but swaps morphing for a scanning mixer. Each band has a fader that sets the base level of its VCA — draw a custom filter curve straight onto the panel — and a highlight band then sweeps across it under CV, with variable width, polarity and spectral shift. The result spans dramatic filter sweeps, raw VCO enhancement, and even atonal sequences driven by band animation alone.</p>
+
+    <figure class="panel">
+      <img src="SSP.png" alt="Scanning Spectral Processor front panel">
+      <figcaption>Scanning Spectral Processor — front panel</figcaption>
+    </figure>
+
+    <div class="ctrl">
+      <div class="name">Width<div class="chips"><span class="chip uni">Unipolar</span><span class="chip cv">CV</span></div></div>
+      <div class="desc"><p>Sets the range of bands affected by the scan.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Position<div class="chips"><span class="chip uni">Unipolar</span><span class="chip cv">CV</span></div></div>
+      <div class="desc"><p>Sets the centre point along the band axis that the width modulates around.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Polarity<div class="chips"><span class="chip bi">Bipolar</span><span class="chip cv">CV</span></div></div>
+      <div class="desc"><p>Sets whether the scanned area amplifies or attenuates the VCAs, and by how much. Most useful with the faders sitting at or above halfway.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Shift<div class="chips"><span class="chip bi">Bipolar</span><span class="chip cv">CV</span></div></div>
+      <div class="desc"><p>Tilts the bank — a positive offset on one side, negative on the other. The boost/cut ratios are fixed; shift selects the direction and the amount.</p></div>
+    </div>
+
+    <p style="margin-top:24px">All scanning macros are CV-addressable, and each CV input passes through an attenuverter.</p>
+    <div class="legend">
+      <span><span class="dot red"></span> Red LED under each fader — the resultant level (faders + scan)</span>
+      <span><span class="dot yel"></span> Yellow LED above each fader — analysis-band activity</span>
+    </div>
+  </section>
+
+  <!-- MORPHING -->
+  <section id="morphing">
+    <div class="sec-no">06 / MORPHING SPECTRAL PROCESSOR</div>
+    <h2>Two curves, morphed and frozen</h2>
+    <p class="max">The Morphing Spectral Processor draws its sonic DNA from the <strong>Buchla 296e</strong> and the <strong>Verbos Bark Filter</strong>. It replaces faders with emulated touch-sensitive electrode strips, and its heart is the ability to morph between two filter curves under CV control — an effectively infinite palette of atypical filter shapes, with spectral transfer and rhythmic envelope freezing as particular highlights. The strip LEDs show different information depending on the active display mode.</p>
+
+    <figure class="panel">
+      <img src="MSP.png" alt="Morphing Spectral Processor front panel">
+      <figcaption>Morphing Spectral Processor — front panel</figcaption>
+    </figure>
+
+    <h3>Display modes</h3>
+    <p>Press the display button to rotate through the modes; the active one is shown by a lit LED.</p>
+    <div class="ctrl">
+      <div class="name">A levels / B levels</div>
+      <div class="desc"><p>The LED position corresponds to the respective endpoint of the morph function — the two curves you're morphing between.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Envelope</div>
+      <div class="desc"><p>Shows the activity present in each band of the analysis filter.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Program</div>
+      <div class="desc"><p>Shows the live interpolation between the A and B curves, plus the envelope followers' effect on the VCAs — the current filter-curve state, readable at a glance. It also shows the effect of a CV signal at any band's VCA input.</p></div>
+    </div>
+
+    <h3>Controls</h3>
+    <div class="ctrl">
+      <div class="name">Morph<div class="chips"><span class="chip bi">Bipolar</span><span class="chip cv">CV</span></div></div>
+      <div class="desc"><p>Weights the interpolation between the A-levels and B-levels curves. Its CV input has an attenuverter for modulation amount and polarity.</p></div>
+    </div>
+    <div class="ctrl">
+      <div class="name">Freeze<div class="chips"><span class="chip">Button</span><span class="chip">Gate</span></div></div>
+      <div class="desc">
+        <p>Suspends the envelope followers and sustains the last detected level for each analysis band — capture the frequency response of a modulator and hold it indefinitely.</p>
+        <p>The button toggles freeze on and off; the gate input freezes for as long as the gate is high. The LED above the button is lit whenever freeze is active.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section id="video">
+    <div class="sec-no">07 / VIDEO</div>
+    <h2>In motion</h2>
+    <p>A walkthrough of the Spectral Processors in VCV Rack.</p>
+    <div class="video">
+      <iframe src="https://www.youtube.com/embed/7N_a2XQTFiw" title="Vulcan Audio Spectral Processors demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-brand">Vulcan Audio</div>
+      <div class="foot-meta" style="margin-top:6px">Spectral Processors · In development, 2025</div>
+    </div>
+    <div style="text-align:right">
+      <div class="foot-meta">Modules &amp; software by <a href="https://github.com/JamCones">Cameron Jones</a> · audio software developer</div>
+      <div class="foot-meta" style="margin-top:4px">Manual by Tudor Petrea</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 12-band red LED meter — the module's own visual language.
+  (function(){
+    var COLS = 12, ROWS = 9;
+    var grid = document.getElementById('meterGrid');
+    var leds = [];
+    for (var i = 0; i < COLS; i++){
+      var col = document.createElement('div'); col.className = 'col';
+      var stack = document.createElement('div'); stack.className = 'stack';
+      leds[i] = [];
+      for (var r = 0; r < ROWS; r++){
+        var d = document.createElement('div'); d.className = 'led';
+        stack.appendChild(d); leds[i][r] = d;
+      }
+      var num = document.createElement('div'); num.className = 'col-num';
+      num.textContent = (i + 1);
+      col.appendChild(stack); col.appendChild(num);
+      grid.appendChild(col);
+    }
+
+    function setLevel(i, lit){
+      for (var r = 0; r < ROWS; r++) leds[i][r].classList.toggle('on', r < lit);
+    }
+
+    var reduce = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduce){
+      // Static spectral hump.
+      var still = [3,5,6,7,8,7,7,6,6,5,4,3];
+      for (var i = 0; i < COLS; i++) setLevel(i, still[i]);
+      return;
+    }
+
+    function frame(t){
+      for (var i = 0; i < COLS; i++){
+        var v = 0.55
+              + 0.34 * Math.sin(t * 0.0012 + i * 0.62)
+              + 0.18 * Math.sin(t * 0.0021 + i * 1.7 + 1);
+        v = Math.max(0.06, Math.min(1, v));
+        setLevel(i, Math.round(v * ROWS));
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
+
+</body>
+</html>
